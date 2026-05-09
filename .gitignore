@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.playwright-mcp/
+.serena/
+config/config.local.json
+data/*.sqlite
+data/*.sqlite-*
+data/codex-home/
+data/local-codex-state.json
+data/session-map.json
+data/model-settings.json
+logs/
+*.log
