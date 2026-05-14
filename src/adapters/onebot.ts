@@ -16,6 +16,14 @@ type OneBotEvent = {
   message?: string | OneBotSegment[];
 };
 
+type OneBotActionResponse = {
+  echo?: string;
+  status?: string;
+  retcode?: number;
+  message?: unknown;
+  wording?: unknown;
+};
+
 type MessageContent = {
   text: string;
   media: InboundMedia[];
@@ -37,6 +45,13 @@ type PendingSend = {
   text: string;
 };
 
+type PendingSendAck = {
+  resolve: () => void;
+  reject: (error: Error) => void;
+  timer: NodeJS.Timeout;
+  target: OneBotSendTarget;
+};
+
 export class OneBotAdapter {
   private static readonly lowInformationPatterns = [
     /^[嗯恩哦噢喔啊呀呃额唔]+$/u,
@@ -49,6 +64,7 @@ export class OneBotAdapter {
   private ws?: WebSocket;
   private reconnectTimer?: NodeJS.Timeout;
   private readonly pendingSends: PendingSend[] = [];
+  private readonly pendingSendAcks = new Map<string, PendingSendAck>();
   private readonly config: BridgeConfig["onebot"];
   private readonly ignoredTexts: Set<string>;
 
@@ -80,6 +96,7 @@ export class OneBotAdapter {
     });
     this.ws.on("close", () => {
       console.log("[onebot] disconnected, reconnecting soon");
+      this.rejectPendingSendAcks("websocket closed before send ack");
       this.scheduleReconnect();
     });
     this.ws.on("error", (error) => {
@@ -119,6 +136,10 @@ export class OneBotAdapter {
     try {
       event = JSON.parse(raw) as OneBotEvent;
     } catch {
+      return;
+    }
+
+    if (this.resolveSendAck(event as OneBotActionResponse)) {
       return;
     }
 
@@ -436,28 +457,48 @@ export class OneBotAdapter {
       this.queuePendingSend(target, trimmed);
       return;
     }
-    this.sendNow(target, trimmed);
+    await this.sendNow(target, trimmed);
   }
 
-  private sendNow(target: OneBotSendTarget, text: string): void {
+  private sendNow(target: OneBotSendTarget, text: string): Promise<void> {
     const ws = this.ws;
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       this.queuePendingSend(target, text);
-      return;
+      return Promise.resolve();
     }
 
     const reply = `${this.config.replyPrefix}${text}`.slice(0, this.config.maxReplyChars);
     const action = target.messageType === "group" ? "send_group_msg" : "send_private_msg";
     const params =
       target.messageType === "group" ? { group_id: target.groupId, message: reply } : { user_id: target.userId, message: reply };
+    const echo = `qq-codex-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    ws.send(
-      JSON.stringify({
-        action,
-        params,
-        echo: `qq-codex-${Date.now()}`
-      })
-    );
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingSendAcks.delete(echo);
+        reject(new Error(`OneBot send ack timed out for ${formatSendTarget(target)}`));
+      }, 10000);
+      this.pendingSendAcks.set(echo, { resolve, reject, timer, target });
+
+      ws.send(
+        JSON.stringify({
+          action,
+          params,
+          echo
+        }),
+        (error) => {
+          if (!error) {
+            return;
+          }
+          const pending = this.pendingSendAcks.get(echo);
+          if (pending) {
+            clearTimeout(pending.timer);
+            this.pendingSendAcks.delete(echo);
+          }
+          reject(error);
+        }
+      );
+    });
   }
 
   private queuePendingSend(target: OneBotSendTarget, text: string): void {
@@ -471,10 +512,48 @@ export class OneBotAdapter {
     while (this.pendingSends.length > 0 && this.ws?.readyState === WebSocket.OPEN) {
       const pending = this.pendingSends.shift();
       if (pending) {
-        this.sendNow(pending.target, pending.text);
+        void this.sendNow(pending.target, pending.text).catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error);
+          console.error(`[onebot] pending send failed: ${message}`);
+        });
       }
     }
   }
+
+  private resolveSendAck(response: OneBotActionResponse): boolean {
+    if (!response.echo || !response.echo.startsWith("qq-codex-")) {
+      return false;
+    }
+
+    const pending = this.pendingSendAcks.get(response.echo);
+    if (!pending) {
+      return true;
+    }
+
+    clearTimeout(pending.timer);
+    this.pendingSendAcks.delete(response.echo);
+
+    if (response.status === "ok" && (response.retcode === undefined || response.retcode === 0)) {
+      pending.resolve();
+      return true;
+    }
+
+    const reason = typeof response.wording === "string" ? response.wording : typeof response.message === "string" ? response.message : "unknown error";
+    pending.reject(new Error(`OneBot send failed for ${formatSendTarget(pending.target)}: ${reason}`));
+    return true;
+  }
+
+  private rejectPendingSendAcks(reason: string): void {
+    for (const [echo, pending] of this.pendingSendAcks.entries()) {
+      clearTimeout(pending.timer);
+      pending.reject(new Error(`OneBot send failed for ${formatSendTarget(pending.target)}: ${reason}`));
+      this.pendingSendAcks.delete(echo);
+    }
+  }
+}
+
+function formatSendTarget(target: OneBotSendTarget): string {
+  return target.messageType === "group" ? `group:${target.groupId}` : `private:${target.userId}`;
 }
 
 function stringValue(value: unknown): string | undefined {

@@ -50,8 +50,10 @@ export interface ClawvardConfig {
 
 export interface ScheduledCodexTaskConfig {
   id: string;
+  name?: string;
   enabled: boolean;
   sessionKey: string;
+  sessionKeys?: string[];
   prompt: string;
   cron?: string;
   intervalMs?: number;
@@ -63,6 +65,7 @@ export interface ScheduledCodexTaskConfig {
   ephemeral?: boolean;
   model?: string;
   reasoningEffort?: ReasoningEffort;
+  timeoutMs?: number;
   notifyOnError?: boolean;
 }
 
@@ -70,6 +73,16 @@ export interface SchedulerConfig {
   enabled: boolean;
   timezone: string;
   tasks: ScheduledCodexTaskConfig[];
+}
+
+export interface MemoryConfig {
+  enabled: boolean;
+  rootPath: string;
+  autoExtractFromReplies: boolean;
+  explicitCommandEnabled: boolean;
+  maxInputChars: number;
+  maxItemsPerBatch: number;
+  extractionTimeoutMs: number;
 }
 
 export interface GroupParticipationConfig {
@@ -109,6 +122,7 @@ export interface BridgeConfig {
   localCodex: LocalCodexConfig;
   clawvard: ClawvardConfig;
   scheduler: SchedulerConfig;
+  memory: MemoryConfig;
   groupParticipation: GroupParticipationConfig;
   onebot: {
     enabled: boolean;

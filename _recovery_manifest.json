@@ -1,0 +1,371 @@
+{
+  "source_sessions_root": "C:\\Users\\20961\\.codex\\sessions\\2026\\05",
+  "baseline": "C:\\Users\\20961\\Downloads\\QQ-Codex-bridge-main\\QQ-Codex-bridge-main",
+  "replay_from_filename": "rollout-2026-05-09T10-29-07",
+  "target": "C:\\base\\qq-codex-bridge-local-recovered",
+  "patched_sessions": [
+    "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl",
+    "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl",
+    "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+  ],
+  "operations": [
+    {
+      "file": "src/scripts/test-memory-store.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "package.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/memory-command.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/memory-store.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/types.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/config.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "config/config.example.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "AGENTS.md",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/scripts/test-group-participation.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "src/scripts/test-scheduler-formatting.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/types.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/adapters/onebot.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.example.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scripts/test-scheduler-formatting.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "package.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scripts/test-scheduler-formatting.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/types.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.example.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scripts/test-scheduler-formatting.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/types.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/codex/runner.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.example.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "src/bridge-actions.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/reply-text.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/status-format.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/scheduler.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/memory-workflow.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/index.ts",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "src/scripts/test-bridge-actions.ts",
+      "action": "added",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    },
+    {
+      "file": "package.json",
+      "action": "updated",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T19-34-12-019e1bf7-4b46-7820-89a3-aabc257b3f37.jsonl"
+    }
+  ],
+  "skipped": [
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T16-56-03-019e0bf3-700c-7001-8f89-38d41afb977c.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T16-56-03-019e0bf3-700c-7001-8f89-38d41afb977c.jsonl"
+    },
+    {
+      "file": "data/codex-home/memories/memory_summary.md",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "data/codex-home/memories/MEMORY.md",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T21-15-50-019e0ce1-44a0-7cc1-8c1d-9c4d52b3e263.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T23-20-04-019e0d53-00f9-74c1-af40-0555828e1205.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\09\\rollout-2026-05-09T23-20-04-019e0d53-00f9-74c1-af40-0555828e1205.jsonl"
+    },
+    {
+      "file": "config/config.local.json",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.local.json",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.local.json",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "config/config.local.json",
+      "action": "update",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\10\\rollout-2026-05-10T22-05-50-019e1235-6838-7d40-9f5c-77bb7f151313.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\11\\rollout-2026-05-11T10-18-35-019e14d4-4304-72d3-9e10-13a7db18d440.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\11\\rollout-2026-05-11T20-10-03-019e16f1-c3ef-7ae0-9498-faf90f8aedb0.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T20-12-08-019e1c1a-064b-7b23-93e4-e9dd3a896051.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\12\\rollout-2026-05-12T20-12-08-019e1c1a-064b-7b23-93e4-e9dd3a896051.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\13\\rollout-2026-05-13T16-13-13-019e2065-a6eb-71f2-9b24-e8cf8aff1929.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\13\\rollout-2026-05-13T16-13-13-019e2065-a6eb-71f2-9b24-e8cf8aff1929.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\13\\rollout-2026-05-13T16-52-06-019e2089-409a-7b81-bea8-b1ae0dfeb4a6.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\13\\rollout-2026-05-13T19-15-47-019e210c-cdb2-7140-8e05-31b94590f5bf.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\13\\rollout-2026-05-13T22-44-34-019e21cb-f2cd-7053-9888-3b0ab67e1159.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\14\\rollout-2026-05-14T10-44-23-019e245e-f537-7912-af27-0de1b2e1e779.jsonl"
+    },
+    {
+      "file": "<failed-apply-patch-call>",
+      "action": "skip",
+      "session": "C:\\Users\\20961\\.codex\\sessions\\2026\\05\\14\\rollout-2026-05-14T11-09-56-019e2476-5b19-7d81-a799-830c4aca991d.jsonl"
+    }
+  ],
+  "failures": []
+}

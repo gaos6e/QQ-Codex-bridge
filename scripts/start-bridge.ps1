@@ -34,8 +34,14 @@ if ($Foreground) {
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $outLog = Join-Path $logDir "bridge-$stamp.out.log"
 $errLog = Join-Path $logDir "bridge-$stamp.err.log"
-$process = Start-Process -FilePath "npm.cmd" `
-  -ArgumentList @("run", "dev") `
+$node = (Get-Command node.exe).Source
+$tsxCli = Join-Path $projectRoot "node_modules\tsx\dist\cli.mjs"
+if (-not (Test-Path -LiteralPath $tsxCli)) {
+  throw "tsx CLI not found: $tsxCli"
+}
+
+$process = Start-Process -FilePath $node `
+  -ArgumentList @($tsxCli, "src/index.ts") `
   -WorkingDirectory $projectRoot `
   -WindowStyle Hidden `
   -RedirectStandardOutput $outLog `

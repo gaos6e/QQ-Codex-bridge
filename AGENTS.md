@@ -17,6 +17,14 @@
 - `data/codex-home` 必须保持在 `.gitignore` 中；其中可能包含 `auth.json`、会话、记忆和其他本机私有状态。
 - 如果全局 Codex 重新登录、切换账号或认证失效，QQ 专用 `CODEX_HOME` 不会自动同步；需要复制必要认证文件，或在该目录对应环境下单独执行 `codex login`。
 
+## QQ 全局记忆写入
+
+- QQ bridge 全局长期记忆由 bridge 进程直接写入 `data/codex-home/memories` 下的 `memory_summary.md`、`MEMORY.md` 和 `raw_memories.md`，不要把当前会话上下文或 Codex session resume 误认为全局 memory。
+- 显式写入命令为 `/remember <内容>`、`记住：<内容>` 或 `新增记忆：<内容>`；这些命令仍受 OneBot allowlist 限制，不绕过普通访问控制。
+- 自动提取只在机器人实际回复的私聊/群聊批次之后后台执行；被群聊判定为 no-reply 的普通消息不自动沉淀。
+- “所有放行用户可写入”按当前 OneBot 规则理解：私聊由 `allowedUsers` 控制，群聊由 `allowedGroups` 控制，允许群里的任意成员都可能触发全局记忆写入。
+- 自动提取只保存长期偏好、称呼规则、项目/环境约束、仍需延续的任务状态和稳定结论；不得保存寒暄、玩笑、临时闲聊、凭据、token、Cookie、私钥或完整本机路径。
+
 ## 本机 Codex 转发
 
 - QQ 日常对话仍使用 QQ 专用 `data/codex-home`；不要把前台 QQ 会话整体切换成 `C:\Users\20961\.codex`。

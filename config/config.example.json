@@ -54,14 +54,18 @@
     "tasks": [
       {
         "id": "daily-brief-example",
+        "name": "每日提醒示例",
         "enabled": false,
         "sessionKey": "private:123456789",
+        "sessionKeys": ["private:123456789"],
         "cron": "0 9 * * *",
         "timezone": "Asia/Shanghai",
+        "timeoutMs": 300000,
         "prompt": "请生成一条简短的每日提醒。"
       },
       {
         "id": "interval-example",
+        "name": "周期检查示例",
         "enabled": false,
         "sessionKey": "private:123456789",
         "intervalMinutes": 60,
@@ -69,6 +73,15 @@
         "prompt": "请检查我配置里的周期任务是否需要提醒我。"
       }
     ]
+  },
+  "memory": {
+    "enabled": true,
+    "rootPath": "",
+    "autoExtractFromReplies": true,
+    "explicitCommandEnabled": true,
+    "maxInputChars": 4000,
+    "maxItemsPerBatch": 3,
+    "extractionTimeoutMs": 60000
   },
   "groupParticipation": {
     "enabled": true,

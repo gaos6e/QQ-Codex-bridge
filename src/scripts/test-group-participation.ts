@@ -5,6 +5,7 @@ import {
   formatSuppressedGroupContext,
   parseGroupReplyDecision
 } from "../group-reply-decision.js";
+import { parseRememberCommand } from "../memory-command.js";
 import type { BridgeConfig, InboundMessage } from "../types.js";
 
 const baseConfig: BridgeConfig["groupParticipation"] = {
@@ -50,6 +51,11 @@ assert.deepEqual(manager.decide(groupMessage("1", "/status"), true), {
   replyMode: "immediate",
   reason: "control"
 });
+
+assert.equal(parseRememberCommand("/remember Codex 这边叫老弟"), "Codex 这边叫老弟");
+assert.equal(parseRememberCommand("记住：Codex 这边叫老弟"), "Codex 这边叫老弟");
+assert.equal(parseRememberCommand("新增记忆：Codex 这边叫老弟"), "Codex 这边叫老弟");
+assert.equal(parseRememberCommand("普通低信息聊天"), undefined);
 
 assert.deepEqual(manager.decide(groupMessage("1", "帮我看看", ["10000"]), false), {
   replyMode: "immediate",

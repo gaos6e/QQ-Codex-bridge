@@ -156,7 +156,7 @@ export class CodexRunner {
           return;
         }
         settled = true;
-        child.kill();
+        this.killProcessTree(child.pid);
         reject(new Error(`Codex run timed out after ${this.config.timeoutMs}ms`));
       }, this.config.timeoutMs);
 
@@ -187,6 +187,24 @@ export class CodexRunner {
 
       child.stdin.end(prompt, "utf8");
     });
+  }
+
+  private killProcessTree(pid: number | undefined): void {
+    if (!pid) {
+      return;
+    }
+    if (process.platform === "win32") {
+      spawn("taskkill.exe", ["/PID", String(pid), "/T", "/F"], {
+        windowsHide: true,
+        stdio: "ignore"
+      }).on("error", () => undefined);
+      return;
+    }
+    try {
+      process.kill(pid);
+    } catch {
+      // The process may have exited between timeout detection and cleanup.
+    }
   }
 
   private resolveCommand(args: string[]): { command: string; args: string[] } {

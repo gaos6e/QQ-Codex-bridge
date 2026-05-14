@@ -64,6 +64,15 @@ const defaultConfig: BridgeConfig = {
     timezone: "Asia/Shanghai",
     tasks: []
   },
+  memory: {
+    enabled: true,
+    rootPath: "",
+    autoExtractFromReplies: true,
+    explicitCommandEnabled: true,
+    maxInputChars: 4000,
+    maxItemsPerBatch: 3,
+    extractionTimeoutMs: 60000
+  },
   groupParticipation: {
     enabled: true,
     delayedReplyMs: 30000,

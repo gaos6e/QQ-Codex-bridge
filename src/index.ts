@@ -2,6 +2,18 @@ import process from "node:process";
 import path from "node:path";
 import os from "node:os";
 import {
+  parseBridgeCommand,
+  parseLocalCodexStop,
+  parseLocalCodexTask,
+  parsePetCommand,
+  parseQqForegroundText,
+  parseSbtiCommand,
+  parseScheduledTaskCommand,
+  type BridgeAction,
+  type BridgeCommand,
+  type PendingModelCommand
+} from "./bridge-actions.js";
+import {
   ClawvardClient,
   ClawvardError,
   formatPetCard,
@@ -15,7 +27,7 @@ import {
 } from "./clawvard.js";
 import { loadConfig } from "./config.js";
 import { OneBotAdapter } from "./adapters/onebot.js";
-import { readCodexAccountInfo, type CodexAccountInfo } from "./codex/account.js";
+import { readCodexAccountInfo } from "./codex/account.js";
 import { CodexModelSettingsStore } from "./codex/model-settings-store.js";
 import { CodexRunner } from "./codex/runner.js";
 import { CodexSessionIndex } from "./codex/session-index.js";
@@ -33,15 +45,16 @@ import {
   LocalCodexStateStore,
   type LocalCodexProject
 } from "./local-codex.js";
+import { parseRememberCommand } from "./memory-command.js";
+import { QqBridgeMemoryStore } from "./memory-store.js";
+import { MemoryWorkflow } from "./memory-workflow.js";
 import { MediaProcessor } from "./media.js";
+import { formatMessageSource, sendReplyChunks } from "./reply-text.js";
 import { CodexScheduler, type ScheduledTaskSummary } from "./scheduler.js";
 import { SessionStore } from "./session.js";
+import { formatAccountInfo, formatContextSnapshot, formatRateLimits, shortSessionId } from "./status-format.js";
 import type {
-  CodexContextSnapshot,
   CodexModelSettings,
-  CodexRateLimitSnapshot,
-  CodexRateLimitWindow,
-  CodexTokenUsage,
   CodexPermissionOverride,
   CodexSessionOverride,
   BridgeConfig,
@@ -49,58 +62,6 @@ import type {
   InboundMessage,
   ReplyLater
 } from "./types.js";
-
-type BridgeCommand = "help" | "status" | "compact" | "reset" | "model";
-
-type BridgeAction =
-  | {
-      type: "command";
-      command: BridgeCommand;
-    }
-  | {
-      type: "sbti";
-    }
-  | {
-      type: "pet";
-      args: string;
-    }
-  | {
-      type: "scheduled-task";
-      choice?: string;
-    }
-  | {
-      type: "local-codex-once";
-      task: string;
-    }
-  | {
-      type: "local-codex-select-project";
-    }
-  | {
-      type: "local-codex-select-choice";
-      choice: string;
-    }
-  | {
-      type: "local-codex-session";
-      task: string;
-    }
-  | {
-      type: "local-codex-stop";
-    }
-  | {
-      type: "qq-foreground";
-      text: string;
-    }
-  | {
-      type: "model-flow";
-      pending: PendingModelCommand;
-    };
-
-type PendingModelCommand = {
-  userId: string;
-  stage: "model" | "reasoning";
-  updatedAt: number;
-  selectedModel?: string;
-};
 
 type PendingScheduledTaskCommand = {
   userId: string;
@@ -149,25 +110,6 @@ type LocalCodexQueueState = {
   pending: LocalCodexQueuedEntry[];
 };
 
-const PLAN_TYPE_DISPLAY_NAMES: Record<string, string> = {
-  free: "Free",
-  go: "Go",
-  plus: "Plus",
-  pro: "Pro",
-  prolite: "Pro 5x",
-  pro5x: "Pro 5x",
-  pro_5x: "Pro 5x",
-  "pro-5x": "Pro 5x",
-  pro20x: "Pro 20x",
-  pro_20x: "Pro 20x",
-  "pro-20x": "Pro 20x",
-  business: "Business",
-  team: "Business",
-  edu: "Edu",
-  education: "Edu",
-  enterprise: "Enterprise"
-};
-
 const MODEL_SELECTION_TTL_MS = 5 * 60 * 1000;
 const SCHEDULE_SELECTION_TTL_MS = 5 * 60 * 1000;
 
@@ -193,6 +135,13 @@ const codexSessions = new CodexSessionIndex(config.codex.sessionMapPath);
 const codexModelSettings = new CodexModelSettingsStore(
   path.join(path.dirname(config.codex.sessionMapPath), "model-settings.json")
 );
+const memoryStore = new QqBridgeMemoryStore(resolveMemoryRootPath());
+const memoryWorkflow = new MemoryWorkflow({
+  config,
+  memoryStore,
+  getEffectiveCodexConfig,
+  getEffectiveModelSettings
+});
 const clawvard = new ClawvardClient(config.clawvard);
 const localCodexState = new LocalCodexStateStore(
   config.localCodex.statePath ?? path.join(path.dirname(config.codex.sessionMapPath), "local-codex-state.json")
@@ -526,6 +475,9 @@ async function handleChatBatch(messages: InboundMessage[]): Promise<string> {
     await codexSessions.set(message.sessionKey, result.sessionId);
   }
   sessions.rememberMessages(promptMessages, reply);
+  if (result.exitCode === 0) {
+    memoryWorkflow.queueAutoExtraction(promptMessages, reply);
+  }
   console.log(
     `[codex] ${result.sessionId ? `session=${result.sessionId}` : "session=none"} batch=${messages.length} replied in ${result.durationMs}ms`
   );
@@ -573,6 +525,10 @@ async function handleBridgeAction(action: BridgeAction, message: InboundMessage,
     clearPendingModelCommand(message);
     return handleScheduledTaskCommand(message, action.choice);
   }
+  if (action.type === "remember") {
+    clearPendingModelCommand(message);
+    return memoryWorkflow.handleExplicitRemember(action.text, message);
+  }
   if (action.type === "local-codex-once") {
     clearPendingModelCommand(message);
     return handleLocalCodexOnce(action.task, message, replyLater);
@@ -617,6 +573,7 @@ async function handleBridgeCommand(command: BridgeCommand, message: InboundMessa
         "可用命令：",
         "/status：查看当前 QQ 会话的 Codex 状态",
         "/model：切换当前 QQ 会话的模型和思考深度",
+        "/remember <内容>：写入 QQ bridge 全局长期记忆；也支持 记住：<内容>",
         "/schedule：手动触发已配置的定时任务，结果发回当前 QQ 会话",
         "/sbti：后台执行 SBTI 虾格测试，完成后回传结果",
         "/pet：查看宠物命令；/pet hatch、/pet card、/pet rua",
@@ -638,54 +595,6 @@ async function handleBridgeCommand(command: BridgeCommand, message: InboundMessa
       clearSuppressedGroupContext(message.sessionKey);
       return "已重置当前 Codex 会话，下一条消息会开启新的 Codex 会话；当前会话的模型设置保持不变。";
   }
-}
-
-function parseBridgeCommand(text: string): BridgeCommand | undefined {
-  const normalized = text.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, "");
-  if (["重置会话", "清空会话", "重新开始", "reset", "/reset", "/new", "/clear"].includes(normalized)) {
-    return "reset";
-  }
-
-  const match = /^\/([a-z][a-z0-9_-]*)/.exec(normalized);
-  if (!match) {
-    return undefined;
-  }
-
-  const command = match[1];
-  if (command === "help" || command === "status" || command === "compact" || command === "model") {
-    return command;
-  }
-  if (command === "reset" || command === "new" || command === "clear") {
-    return "reset";
-  }
-  return undefined;
-}
-
-function parseSbtiCommand(text: string): boolean {
-  return /^\/sbti(?:\s|[:：]|$)/iu.test(text.normalize("NFKC").trim());
-}
-
-function parsePetCommand(text: string): string | undefined {
-  const match = /^\/pet(?:\s+|[:：]\s*|$)([\s\S]*)$/iu.exec(text.normalize("NFKC").trim());
-  if (!match) {
-    return undefined;
-  }
-  return match[1]?.trim() ?? "";
-}
-
-function parseScheduledTaskCommand(text: string): string | undefined {
-  const trimmed = text.normalize("NFKC").trim();
-  const slashMatch = /^\/(?:schedule|scheduler|task|tasks|run-task)\b\s*[:：]?\s*([\s\S]*)$/iu.exec(trimmed);
-  if (slashMatch) {
-    return slashMatch[1]?.trim() ?? "";
-  }
-
-  const chineseMatch = /^(?:手动)?(?:触发|执行|运行)?\s*定时任务\s*[:：]?\s*([\s\S]*)$/iu.exec(trimmed);
-  if (chineseMatch) {
-    return chineseMatch[1]?.trim() ?? "";
-  }
-
-  return undefined;
 }
 
 function getBridgeAction(message: InboundMessage): BridgeAction | undefined {
@@ -710,6 +619,11 @@ function getBridgeAction(message: InboundMessage): BridgeAction | undefined {
 
   if (getPendingScheduledTaskCommand(message)) {
     return { type: "scheduled-task", choice: message.text };
+  }
+
+  const rememberText = parseRememberCommand(message.text);
+  if (rememberText !== undefined) {
+    return { type: "remember", text: rememberText };
   }
 
   if (parseLocalCodexStop(message.text)) {
@@ -748,6 +662,7 @@ function shouldAcceptBridgeControlMessage(message: InboundMessage): boolean {
     parseSbtiCommand(message.text) ||
     parsePetCommand(message.text) !== undefined ||
     parseScheduledTaskCommand(message.text) !== undefined ||
+    parseRememberCommand(message.text) !== undefined ||
     parseLocalCodexStop(message.text) ||
     parseQqForegroundText(message.text) !== undefined ||
     parseLocalCodexTask(message.text) !== undefined ||
@@ -770,42 +685,12 @@ function shouldBypassOneBotAllowlist(message: InboundMessage): boolean {
   return parseScheduledTaskCommand(message.text) !== undefined || !!getPendingScheduledTaskCommand(message);
 }
 
-function parseLocalCodexTask(text: string): string | undefined {
-  const trimmed = text.normalize("NFKC").trim();
-  const slashMatch = /^\/(?:codex|local)\b\s*[:：]?\s*([\s\S]*)$/iu.exec(trimmed);
-  if (slashMatch) {
-    return slashMatch[1]?.trim() ?? "";
-  }
-
-  const prefixMatch = /^(?:请|帮我|麻烦)?(?:调用|使用|转发给|发给)?\s*本机\s*codex\s*[:：,，\s]*(?:执行|处理|运行)?\s*([\s\S]*)$/iu.exec(
-    trimmed
-  );
-  if (prefixMatch) {
-    return prefixMatch[1]?.trim() ?? "";
-  }
-
-  return undefined;
-}
-
-function parseLocalCodexStop(text: string): boolean {
-  const normalized = text.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, "");
-  return ["/stop", "/quit", "/exit", "stop", "quit", "exit", "退出本机codex", "停止本机codex"].includes(normalized);
-}
-
-function parseQqForegroundText(text: string): string | undefined {
-  const match = /^\/qq\b\s*[:：]?\s*([\s\S]*)$/iu.exec(text.normalize("NFKC").trim());
-  if (!match) {
-    return undefined;
-  }
-  return match[1]?.trim() ?? "";
-}
-
 function handleScheduledTaskCommand(message: InboundMessage, choice?: string): string {
   if (!codexScheduler) {
     return "定时任务调度器还没有启动。";
   }
 
-  const tasks = codexScheduler.listEnabledTasks();
+  const tasks = codexScheduler.listEnabledTasks(message.sessionKey);
   if (tasks.length === 0) {
     pendingScheduledTaskCommands.delete(message.sessionKey);
     return "当前没有可手动触发的定时任务。";
@@ -820,7 +705,7 @@ function handleScheduledTaskCommand(message: InboundMessage, choice?: string): s
     });
     return [
       "请选择要手动触发的定时任务（回复序号或任务 ID）：",
-      ...tasks.map((task, index) => `${index + 1}. ${task.id}：${task.schedule}`),
+      ...tasks.map((task, index) => `${index + 1}. ${task.name}（${task.id}）：${task.schedule}`),
       "结果会发回当前 QQ 会话。"
     ].join("\n");
   }
@@ -899,7 +784,11 @@ async function runSbtiFlow(message: InboundMessage, replyLater: ReplyLater): Pro
       });
 
       if (response.examComplete) {
-        await sendReplyChunks(replyLater, formatSbtiResult(response));
+        await sendReplyChunks(
+          replyLater,
+          formatSbtiResult(response),
+          Math.max(500, config.onebot.maxReplyChars - config.onebot.replyPrefix.length - 20)
+        );
         return;
       }
 
@@ -1094,43 +983,6 @@ function getClawvardCodexConfig(): BridgeConfig["codex"] {
     sandbox: "read-only",
     approvalPolicy: "never"
   };
-}
-
-async function sendReplyChunks(replyLater: ReplyLater, text: string): Promise<void> {
-  for (const chunk of splitReplyText(text, Math.max(500, config.onebot.maxReplyChars - config.onebot.replyPrefix.length - 20))) {
-    await replyLater(chunk);
-  }
-}
-
-function splitReplyText(text: string, maxChars: number): string[] {
-  if (text.length <= maxChars) {
-    return [text];
-  }
-
-  const chunks: string[] = [];
-  let current = "";
-  for (const line of text.split("\n")) {
-    const next = current ? `${current}\n${line}` : line;
-    if (next.length <= maxChars) {
-      current = next;
-      continue;
-    }
-    if (current) {
-      chunks.push(current);
-    }
-    if (line.length <= maxChars) {
-      current = line;
-      continue;
-    }
-    for (let offset = 0; offset < line.length; offset += maxChars) {
-      chunks.push(line.slice(offset, offset + maxChars));
-    }
-    current = "";
-  }
-  if (current) {
-    chunks.push(current);
-  }
-  return chunks;
 }
 
 function resolveClawvardPublicMessage(error: unknown, fallback: string): string {
@@ -1645,6 +1497,20 @@ function isSamePath(left: string | undefined, right: string | undefined): boolea
   return path.resolve(left).toLowerCase() === path.resolve(right).toLowerCase();
 }
 
+function resolveMemoryRootPath(): string {
+  const configured = config.memory.rootPath.trim();
+  if (configured) {
+    return configured;
+  }
+
+  const codexHome = config.codex.codexHome.trim();
+  if (codexHome) {
+    return path.join(codexHome, "memories");
+  }
+
+  return path.join(path.dirname(config.codex.sessionMapPath), "codex-home", "memories");
+}
+
 async function compactSession(message: InboundMessage): Promise<string> {
   const effectiveCodex = getEffectiveCodexConfig(message.sessionKey);
   const runner = new CodexRunner(effectiveCodex);
@@ -1693,109 +1559,6 @@ async function compactSession(message: InboundMessage): Promise<string> {
   await codexSessions.set(message.sessionKey, seedResult.sessionId);
   console.log(`[codex] compacted ${message.sessionKey}: ${existingSessionId} -> ${seedResult.sessionId}`);
   return `会话已压缩，后续会接到新的 Codex 会话 ${shortSessionId(seedResult.sessionId)}。`;
-}
-
-function formatMessageSource(message: InboundMessage): string {
-  return message.messageType === "group"
-    ? `QQ群 ${message.groupId ?? "unknown"}，发送者 ${message.userId}`
-    : `QQ私聊，发送者 ${message.userId}`;
-}
-
-function shortSessionId(sessionId: string): string {
-  return sessionId.length > 13 ? `${sessionId.slice(0, 8)}...${sessionId.slice(-4)}` : sessionId;
-}
-
-function formatAccountInfo(account: CodexAccountInfo, planType: string | undefined): string {
-  const accountLabel =
-    account.email ?? (account.loginType === "api-key" ? "API Key 登录" : account.loginType === "chatgpt" ? "ChatGPT 登录" : "未知");
-  const plan = formatPlanType(planType);
-  return plan ? `${accountLabel} (${plan})` : accountLabel;
-}
-
-function formatPlanType(planType: string | undefined): string | undefined {
-  const rawPlan = planType?.trim();
-  if (!rawPlan) {
-    return undefined;
-  }
-
-  return PLAN_TYPE_DISPLAY_NAMES[rawPlan.toLowerCase()] ?? rawPlan;
-}
-
-function formatContextSnapshot(snapshot: CodexContextSnapshot | undefined): string {
-  if (!snapshot) {
-    return "暂无上下文快照";
-  }
-
-  const current = snapshot.totalTokenUsage;
-  const last = snapshot.lastTokenUsage;
-  const parts: string[] = [];
-  if (current) {
-    parts.push(`当前 ${formatTokenCount(current.totalTokens)}${formatContextWindow(current, snapshot.modelContextWindow)}`);
-  }
-  if (last) {
-    parts.push(
-      `上轮 输入 ${formatTokenCount(last.inputTokens)} / 输出 ${formatTokenCount(last.outputTokens)} / 缓存 ${formatTokenCount(last.cachedInputTokens)}`
-    );
-  }
-  return parts.length > 0 ? parts.join("；") : "暂无上下文快照";
-}
-
-function formatContextWindow(usage: CodexTokenUsage, contextWindow: number | undefined): string {
-  if (!contextWindow || contextWindow <= 0) {
-    return "";
-  }
-
-  const percent = (usage.totalTokens / contextWindow) * 100;
-  return ` / ${formatTokenCount(contextWindow)} (${formatPercent(percent)})`;
-}
-
-function formatRateLimits(snapshot: CodexRateLimitSnapshot | undefined): string {
-  if (!snapshot) {
-    return "暂无额度快照";
-  }
-
-  const windows = [formatRateLimitWindow("短期", snapshot.primary), formatRateLimitWindow("长期", snapshot.secondary)]
-    .filter(Boolean)
-    .join("；");
-  return windows || "暂无额度快照";
-}
-
-function formatRateLimitWindow(label: string, window: CodexRateLimitWindow | undefined): string {
-  if (!window) {
-    return "";
-  }
-
-  const period = window.windowMinutes ? formatWindowMinutes(window.windowMinutes) : "窗口";
-  const reset = window.resetsAt ? `，${formatResetTime(window.resetsAt)}重置` : "";
-  return `${label}${period}已用 ${formatPercent(window.usedPercent)}${reset}`;
-}
-
-function formatWindowMinutes(minutes: number): string {
-  if (minutes % 1440 === 0) {
-    return `${minutes / 1440}天`;
-  }
-  if (minutes % 60 === 0) {
-    return `${minutes / 60}小时`;
-  }
-  return `${minutes}分钟`;
-}
-
-function formatPercent(value: number): string {
-  return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)}%`;
-}
-
-function formatTokenCount(value: number): string {
-  return value.toLocaleString("zh-CN");
-}
-
-function formatResetTime(epochSeconds: number): string {
-  return new Date(epochSeconds * 1000).toLocaleString("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
 }
 
 async function runOnce(): Promise<void> {

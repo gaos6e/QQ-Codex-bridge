@@ -9,7 +9,10 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "codex:ping": "tsx src/scripts/ping-codex.ts",
+    "test:bridge-actions": "tsx src/scripts/test-bridge-actions.ts",
+    "test:scheduler-formatting": "tsx src/scripts/test-scheduler-formatting.ts",
     "test:group-participation": "tsx src/scripts/test-group-participation.ts",
+    "test:memory-store": "tsx src/scripts/test-memory-store.ts",
     "check": "npm run build"
   },
   "dependencies": {
